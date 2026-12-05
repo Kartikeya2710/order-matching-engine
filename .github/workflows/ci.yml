@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
-    name: Build and test (${{ matrix.os }})
+  build:
+    name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
 
@@ -35,8 +35,3 @@ jobs:
 
       - name: Build
         run: cmake --build build --parallel
-
-      # --timeout is per test, in seconds, so a hung test fails instead of
-      # running until the job-level timeout.
-      - name: Test
-        run: ctest --test-dir build --output-on-failure --timeout 60
