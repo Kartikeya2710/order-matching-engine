@@ -8,7 +8,6 @@ Built from the ground up for **sub-microsecond** order processing, this engine d
 
 ## Table of Contents
 
-- [Results](#results)
 - [High-Level Design](#high-level-design)
 - [Features](#features)
 - [Architecture](#architecture)
@@ -20,38 +19,6 @@ Built from the ground up for **sub-microsecond** order processing, this engine d
 - [Setup & Installation](#setup--installation)
 - [Usage](#usage)
 - [Future Improvements](#future-improvements)
-
----
-
-## Results
-
-### Macbook Air M2 (8 GB RAM)
-
-#### 1. Burst workload with 1 worker
-
-![one worker results for macbook air M2](report/dashboard_b_w1.png)
-
-[Full benchmark report for 1 worker](./report/report_b_w1.html)
-
-#### 2. Burst workload with 2 workers
-
-![one worker results for macbook air M2](report/dashboard_b_w2.png)
-[Full benchmark report for 2 workers](./report/report_b_w2.html)
-
-#### 3. Burst workload with 4 workers
-
-![one worker results for macbook air M2](report/dashboard_b_w4.png)
-[Full benchmark report for 4 workers](./report/report_b_w4.html)
-
-**_NOTE_**: A total of 24 instruments have been used as in the `instruments.cfg` file. The following configurations have been used for benchmarking:
-
-```cmd
-python3 gen_commands.py -n 50000 --duration-ms 10000 --seed 42
-
-# w1 means 1 worker
-python3 visualize.py --input sim_results.json --output-dir report
---dashboard-name dashboard_w1.png --report-name report_w1.html
-```
 
 ---
 
@@ -232,7 +199,6 @@ This design provides **excellent scalability** while maintaining deterministic l
 ```sh
 .
 ├── src/                    # Source files
-│   ├── main.cpp
 │   ├── MatchingCore.cpp
 │   ├── CoroutineWorker.cpp
 │   ├── ArrayBitMapLocator.cpp
@@ -249,7 +215,6 @@ This design provides **excellent scalability** while maintaining deterministic l
 │   ├── PriceLevel.hpp
 │   ├── Types.hpp
 │   └── ...
-├── tests/                  # Unit & integration tests
 ├── CMakeLists.txt
 └── instruments.cfg
 ```
@@ -289,7 +254,7 @@ make -j$(nproc)
 
 ## Usage
 
-### 1. Prepare Instruments Configuration
+### Instruments Configuration
 
 Create `instruments.cfg`:
 
@@ -297,64 +262,6 @@ Create `instruments.cfg`:
 # instrument_id  book_type  min_price  max_price  tick_size
 1                FastBook   100000     200000     100
 2                FastBook   5000       15000      50
-```
-
-### 2. Generating a Workload
-
-```bash
-# From the project root directory
-python3 gen_commands.py -n 50000 --duration-ms 10000 --seed 42 \
-                        --instruments instruments.cfg -o commands.csv
-```
-
-#### Options
-
-| Flag                   | Argument | Default | Description                                                            |
-| :--------------------- | :------- | :------ | :--------------------------------------------------------------------- |
-| `-n`, `--num-commands` | `N`      | —       | Total number of commands to generate.                                  |
-| `--duration-ms`        | `N`      | —       | Total duration the timestamps should span (used by `--realtime` mode). |
-| `--seed`               | `N`      | —       | RNG seed for generating reproducible workloads.                        |
-| `--instruments`        | `FILE`   | —       | Path to the instruments configuration file.                            |
-
-### 3. Running the Simulation
-
-```bash
-# Burst mode (feed as fast as possible → measures peak throughput)
-./build/sim_runner --commands commands.csv --instruments instruments.cfg \
-             --output sim_results.json --burst --workers 2
-
-# Realtime mode (respect timestamps; scale with --speed)
-./build/sim_runner --commands commands.csv --realtime --speed 1.0
-
-# Live TUI dashboard (updates every ~80ms during the run)
-./build/sim_runner --commands commands.csv --burst --tui
-
-# Watch a specific instrument's book, 20-level depth, 50ms snapshots
-./build/sim_runner --commands commands.csv --burst \
-             --watch 1 --depth 20 --snapshot-ms 50
-```
-
-#### Options
-
-| Flag            | Argument | Default            | Description                                       |
-| :-------------- | :------- | :----------------- | :------------------------------------------------ |
-| `--commands`    | `FILE`   | `commands.csv`     | Input CSV file containing simulator instructions. |
-| `--instruments` | `FILE`   | `instruments.cfg`  | Configuration file for instrument definitions.    |
-| `--output`      | `FILE`   | `sim_results.json` | Destination for the final simulation results.     |
-| `--burst`       | —        | —                  | **Enable** ASAP feeding for maximum throughput.   |
-| `--realtime`    | —        | —                  | Enable processing based on CSV timestamps.        |
-| `--speed`       | `N`      | `1.0`              | Multiplier for playback speed in realtime mode.   |
-| `--snapshot-ms` | `N`      | `100`              | Book snapshot interval in ms (`0` to disable).    |
-| `--depth`       | `N`      | `10`               | Number of depth levels per snapshot.              |
-| `--watch`       | `ID`     | `0`                | Monitor a specific instrument ID (`0` for all).   |
-| `--workers`     | `N`      | `2`                | Number of engine worker threads to spawn.         |
-| `--first-core`  | `N`      | `2`                | The starting CPU core ID for thread pinning.      |
-| `--tui`         | —        | —                  | Launch the live ANSI-based dashboard.             |
-
-### 4. Report Generation
-
-```bash
-python3 visualize.py --input sim_results.json --output-dir report --dashboard-name dashboard_wn.png --report-name report_wn.html
 ```
 
 ---
